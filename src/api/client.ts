@@ -1,4 +1,4 @@
-import type { Equipment, Facility, FacilityInput, LoginResult, User } from './types'
+import type { Booking, Facility, FacilityInput, LoginResult, User } from './types'
 
 // Vite injects VITE_API_URL at build time. Never put secrets in VITE_ variables.
 const API_BASE = (import.meta.env.VITE_API_URL || 'https://api.ip.1ms.ro/api/v1').replace(/\/$/, '')
@@ -45,11 +45,12 @@ export const api = {
     return request<Facility[]>(`/facilities${suffix ? `?${suffix}` : ''}`)
   },
   facility: (id: number) => request<Facility>(`/facilities/${id}`),
-  equipment: () => request<Equipment[]>('/equipment'),
   login: (email: string, password: string) => request<LoginResult>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
   register: (name: string, email: string, password: string) => request<User>('/auth/register', { method: 'POST', body: JSON.stringify({ name, email, password }) }),
   me: (token: string) => request<User>('/auth/me', {}, token),
   createFacility: (data: FacilityInput, token: string) => request<Facility>('/facilities', { method: 'POST', body: JSON.stringify(data) }, token),
   updateFacility: (id: number, data: FacilityInput, token: string) => request<Facility>(`/facilities/${id}`, { method: 'PUT', body: JSON.stringify(data) }, token),
   deleteFacility: (id: number, token: string) => request<void>(`/facilities/${id}`, { method: 'DELETE' }, token),
+  bookings: (token: string) => request<Booking[]>('/bookings', {}, token),
+  createBooking: (facilityId: number, startTime: string, endTime: string, token: string) => request<Booking>('/bookings', { method: 'POST', body: JSON.stringify({ facilityId, startTime, endTime }) }, token),
 }
