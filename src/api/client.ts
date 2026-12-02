@@ -1,4 +1,4 @@
-import type { AvailabilitySlot, Booking, BookingInput, BookingQuote, BookingType, Equipment, Facility, FacilityInput, LoginResult, Subscription, User } from './types'
+import type { AvailabilitySlot, Booking, BookingInput, BookingQuote, BookingType, Equipment, Facility, FacilityInput, LoginResult, Membership, Notification, Subscription, User } from './types'
 
 // Vite injects VITE_API_URL at build time. Never put secrets in VITE_ variables.
 const API_BASE = (import.meta.env.VITE_API_URL || 'https://api.ip.1ms.ro/api/v1').replace(/\/$/, '')
@@ -61,4 +61,23 @@ export const api = {
   quote: (data: BookingInput, token: string) => request<BookingQuote>('/bookings/quote', { method: 'POST', body: JSON.stringify(data) }, token),
   createBooking: (data: BookingInput, token: string) => request<Booking>('/bookings', { method: 'POST', body: JSON.stringify(data) }, token),
   joinWaitlist: (data: BookingInput, token: string) => request<Booking>('/waitlist', { method: 'POST', body: JSON.stringify(data) }, token),
+  cancelBooking: (id: number, token: string) => request<Booking>(`/bookings/${id}/cancel`, { method: 'POST' }, token),
+  adminBookings: (token: string) => request<Booking[]>('/bookings/admin', {}, token),
+  adminCancelBooking: (id: number, token: string) => request<Booking>(`/bookings/admin/${id}/cancel`, { method: 'POST' }, token),
+  withdrawWaitlist: (id: number, token: string) => request<Booking>(`/waitlist/${id}/withdraw`, { method: 'POST' }, token),
+  offerQuote: (id: number, token: string) => request<BookingQuote>(`/waitlist/${id}/quote`, {}, token),
+  acceptOffer: (id: number, expectedQuote: BookingQuote, acceptPriority: boolean, token: string) =>
+    request<Booking>(`/waitlist/${id}/accept`, { method: 'POST', body: JSON.stringify({ expectedQuote, acceptPriority }) }, token),
+  memberships: (token: string) => request<Membership[]>('/subscriptions/mine', {}, token),
+  subscribe: (id: number, token: string) => request<Membership>(`/subscriptions/${id}/subscribe`, { method: 'POST' }, token),
+  unsubscribe: (id: number, token: string) => request<Membership>(`/subscriptions/mine/${id}/cancel`, { method: 'POST' }, token),
+  adminPlans: (token: string) => request<Subscription[]>('/subscriptions/admin/plans', {}, token),
+  savePlan: (data: Omit<Subscription, 'id'>, token: string, id?: number) =>
+    request<Subscription>(id === undefined ? '/subscriptions' : `/subscriptions/${id}`,
+      { method: id === undefined ? 'POST' : 'PUT', body: JSON.stringify(data) }, token),
+  notifications: (token: string) => request<Notification[]>('/notifications', {}, token),
+  readNotification: (id: number, token: string) => request<Notification>(`/notifications/${id}/read`, { method: 'POST' }, token),
+  saveEquipment: (data: Omit<Equipment, 'id'>, token: string, id?: number) =>
+    request<Equipment>(id === undefined ? '/equipment' : `/equipment/${id}`,
+      { method: id === undefined ? 'POST' : 'PUT', body: JSON.stringify(data) }, token),
 }

@@ -3,7 +3,7 @@ export interface FacilityInput { name: string; type: string; location: string; c
 export interface Facility extends FacilityInput { id: number; hourlyPrice: number }
 export interface User { id: number; name: string; email: string; role: 'ADMINISTRATOR' | 'STUDENT' | 'CADRU_DIDACTIC' | 'SEF_SEMIGRUPA' | 'UTILIZATOR_EXTERN' }
 export interface LoginResult { accessToken: string; expiresIn: number; tokenType: string }
-export interface Booking { id: number; facilityId: number; userId: number; startTime: string; endTime: string; status: string; tip_rezervare: string; cost_total: number }
+export interface Booking { id: number; facilityId: number; userId: number; startTime: string; endTime: string; status: string; tip_rezervare: string; cost_total: number; offerExpiresAt?: string | null }
 
 export const bookingTypeLabels = {
   ORE_DIDACTICE: 'Ore didactice',
@@ -30,4 +30,24 @@ export interface BookingQuote {
   total: number
   priorityWarning: string | null
 }
-export interface Subscription { id: number; name: string; conditions: string; price: number }
+export interface Subscription { id: number; name: string; conditions: string; price: number; durationDays: number; discountPercent: number; active: boolean }
+
+export interface Membership {
+  id: number
+  planId: number
+  name: string
+  conditions: string
+  price: number
+  discountPercent: number
+  startedAt: string
+  endsAt: string
+  status: 'active' | 'expired' | 'cancelled'
+}
+
+export interface Notification {
+  id: number
+  bookingId: number | null
+  message: string
+  createdAt: string
+  readAt: string | null
+}

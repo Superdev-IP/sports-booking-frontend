@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { api, ApiError } from '../api/client'
 import { bookingTypeLabels } from '../api/types'
 import type { BookingInput, BookingQuote, BookingType, Equipment, Facility } from '../api/types'
+import BookingQuoteReview from './BookingQuoteReview'
 import { ErrorMessage } from './Status'
 
 const schema = z.object({
@@ -35,7 +36,6 @@ export default function BookingForm({ token, facilities, equipment, bookingTypes
   const [quantities, setQuantities] = useState<Record<number, number>>({})
   const [review, setReview] = useState<{ data: BookingInput; quote: BookingQuote } | null>(null)
   const [occupied, setOccupied] = useState<BookingInput | null>(null)
-  const [accepted, setAccepted] = useState(false)
   const [notice, setNotice] = useState('')
   const quote = useMutation({
     mutationFn: async (data: BookingInput) => ({ data, quote: await api.quote(data, token) }),
@@ -71,7 +71,6 @@ export default function BookingForm({ token, facilities, equipment, bookingTypes
   function clearReview() {
     setReview(null)
     setOccupied(null)
-    setAccepted(false)
     setNotice('')
     quote.reset()
     confirm.reset()
@@ -120,21 +119,8 @@ export default function BookingForm({ token, facilities, equipment, bookingTypes
         <button className="btn-primary" type="submit">Calculează costul</button>
       </fieldset>
     </form>
-    {review && <div className="space-y-3 rounded-xl bg-slate-50 p-4">
-      <h2 className="font-bold">Cost estimat</h2>
-      <dl className="grid grid-cols-2 gap-y-2 text-sm">
-        <dt>Facilitate</dt><dd>{review.quote.base.toFixed(2)} RON</dd>
-        <dt>Echipamente</dt><dd>{review.quote.equipment.toFixed(2)} RON</dd>
-        <dt>Reducere</dt><dd>{review.quote.discount.toFixed(2)} RON</dd>
-        <dt className="font-bold">Total</dt><dd className="font-bold">{review.quote.total.toFixed(2)} RON</dd>
-      </dl>
-      {review.quote.priorityWarning && <label className="flex gap-2 rounded-lg bg-amber-50 p-3">
-        <input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />
-        <span>{review.quote.priorityWarning} Am citit avertizarea.</span>
-      </label>}
-      <button type="button" className="btn-primary" disabled={pending || Boolean(review.quote.priorityWarning && !accepted)}
-        onClick={() => confirm.mutate({ ...review.data, acceptPriority: accepted, expectedQuote: review.quote })}>Confirmă rezervarea</button>
-    </div>}
+    {review && <BookingQuoteReview quote={review.quote} pending={pending}
+      onConfirm={accepted => confirm.mutate({ ...review.data, acceptPriority: accepted, expectedQuote: review.quote })} />}
     {occupied && <button type="button" className="btn-subtle" disabled={pending}
       onClick={() => waitlist.mutate({ ...occupied, equipment: {} })}>Înscrie-te pe lista de așteptare pentru facilitate</button>}
     {notice && <p role="status">{notice}</p>}
