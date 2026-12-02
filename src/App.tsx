@@ -8,6 +8,7 @@ import AdminFacilitiesPage from './pages/AdminFacilitiesPage'
 import AuthPage from './pages/AuthPage'
 import ProfilePage from './pages/ProfilePage'
 import BookingsPage from './pages/BookingsPage'
+import SubscriptionsPage from './pages/SubscriptionsPage'
 
 const client = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000, refetchOnWindowFocus: false } } })
 export default function App() {
@@ -15,6 +16,6 @@ export default function App() {
     <Route index element={<CatalogPage/>}/><Route path="/facilitati/:id" element={<FacilityDetailsPage/>}/>
     <Route path="/admin/facilitati" element={<AdminFacilitiesPage/>}/><Route path="/login" element={<AuthPage/>}/>
     <Route path="/register" element={<AuthPage registerMode/>}/><Route path="/cont" element={<ProfilePage/>}/>
-    <Route path="/rezervari" element={<BookingsPage/>}/><Route path="*" element={<div className="card p-8"><h1 className="text-2xl font-bold">Pagina nu există</h1></div>}/>
+    <Route path="/abonamente" element={<SubscriptionsPage/>}/><Route path="/rezervari" element={<BookingsPage/>}/><Route path="*" element={<div className="card p-8"><h1 className="text-2xl font-bold">Pagina nu există</h1></div>}/>
   </Route></Routes></BrowserRouter></AuthProvider></QueryClientProvider>
 }

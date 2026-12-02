@@ -1,13 +1,15 @@
-import type { Booking, Facility, FacilityInput, LoginResult, User } from './types'
+import type { AvailabilitySlot, Booking, BookingInput, BookingQuote, BookingType, Equipment, Facility, FacilityInput, LoginResult, Subscription, User } from './types'
 
 // Vite injects VITE_API_URL at build time. Never put secrets in VITE_ variables.
 const API_BASE = (import.meta.env.VITE_API_URL || 'https://api.ip.1ms.ro/api/v1').replace(/\/$/, '')
 
 export class ApiError extends Error {
   readonly status: number
-  constructor(status: number, message: string) {
+  readonly occupied: boolean
+  constructor(status: number, message: string, occupied = false) {
     super(message)
     this.status = status
+    this.occupied = occupied
     this.name = 'ApiError'
   }
 }
@@ -30,7 +32,7 @@ async function request<T>(path: string, init: RequestInit = {}, token?: string):
     const body: unknown = await response.json().catch(() => null)
     let detail = `Eroare HTTP ${response.status}`
     if (body && typeof body === 'object' && 'detail' in body && typeof body.detail === 'string') detail = body.detail
-    throw new ApiError(response.status, detail)
+    throw new ApiError(response.status, detail, response.headers.get('X-Booking-Conflict') === 'occupied')
   }
   if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
@@ -52,5 +54,11 @@ export const api = {
   updateFacility: (id: number, data: FacilityInput, token: string) => request<Facility>(`/facilities/${id}`, { method: 'PUT', body: JSON.stringify(data) }, token),
   deleteFacility: (id: number, token: string) => request<void>(`/facilities/${id}`, { method: 'DELETE' }, token),
   bookings: (token: string) => request<Booking[]>('/bookings', {}, token),
-  createBooking: (facilityId: number, startTime: string, endTime: string, token: string) => request<Booking>('/bookings', { method: 'POST', body: JSON.stringify({ facilityId, startTime, endTime }) }, token),
+  bookingTypes: (token: string) => request<BookingType[]>('/bookings/types', {}, token),
+  availability: (id: number, week: string) => request<AvailabilitySlot[]>(`/facilities/${id}/availability?week=${week}`),
+  equipment: () => request<Equipment[]>('/equipment'),
+  subscriptions: () => request<Subscription[]>('/subscriptions'),
+  quote: (data: BookingInput, token: string) => request<BookingQuote>('/bookings/quote', { method: 'POST', body: JSON.stringify(data) }, token),
+  createBooking: (data: BookingInput, token: string) => request<Booking>('/bookings', { method: 'POST', body: JSON.stringify(data) }, token),
+  joinWaitlist: (data: BookingInput, token: string) => request<Booking>('/waitlist', { method: 'POST', body: JSON.stringify(data) }, token),
 }

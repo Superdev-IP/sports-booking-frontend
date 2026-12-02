@@ -1,11 +1,12 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import { CalendarDays, CircleUserRound, Dumbbell, LayoutDashboard, LogOut, MapPin, Menu, ShieldCheck, X } from 'lucide-react'
+import { CalendarDays, CircleUserRound, Dumbbell, LayoutDashboard, LogOut, MapPin, Menu, ShieldCheck, Ticket, X } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '../auth/useAuth'
 
 const nav = [
   { to: '/', label: 'Facilități', icon: MapPin },
   { to: '/rezervari', label: 'Rezervări', icon: CalendarDays },
+  { to: '/abonamente', label: 'Abonamente', icon: Ticket },
   { to: '/cont', label: 'Contul meu', icon: CircleUserRound },
 ]
 export default function Layout() {
