@@ -89,6 +89,41 @@ cancellation, offer acceptance, and subscription activation and cancellation.
 The build type-checks the app and produces `dist/`. CI runs these commands
 on pushes to `main` and PRs targeting `main`. [Frontend CI](.github/workflows/ci.yml)
 
+### Browser tests with Playwright
+
+The Playwright foundation lives in `playwright.config.ts` and
+`tests/e2e/`. The initial smoke test opens the sign-in route and checks its
+visible form. It does not require a backend, user account, or seeded data.
+
+Install the Chromium browser once after `npm ci`, then run browser tests.
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+The test command starts the Vite development server automatically at
+`http://127.0.0.1:4173` and stops it after the run. To use an already-running
+frontend, set `PLAYWRIGHT_BASE_URL` to its origin. Use `npm run test:e2e:ui`
+for Playwright's interactive runner or
+`npm run test:e2e -- --reporter=html` followed by
+`npx playwright show-report` to inspect an HTML report.
+
+Add a browser test in `tests/e2e/` with a descriptive `.pw.ts` name. Use
+Playwright role, label, and text locators to exercise user-visible behavior.
+Use `page.route()` to stub API responses when a test does not need the real
+backend. For end-to-end API scenarios, start the backend against a disposable
+database and create only the data the test needs. Avoid production services,
+shared mutable accounts, or assumptions about records left by another test.
+Each test should establish its own starting state and be safe to run in
+parallel. Put reusable test helpers alongside the e2e specs and document any
+required test environment variables in this section.
+
+The frontend CI workflow installs Chromium and runs `npm run test:e2e` after
+the unit tests and build. Traces and screenshots are retained on failures to
+help diagnose browser-only issues. Create feature tests on your own branch,
+run `npm run test:e2e` locally, and submit them as a PR to `main`.
+
 For deployment, set `VITE_API_URL` to the target API before building and
 serve `dist/` as static files. Configure the host to serve `index.html` for
 client-side routes such as `/rezervari`. Add the deployed site's origin to
