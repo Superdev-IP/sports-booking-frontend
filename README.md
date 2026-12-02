@@ -1,75 +1,100 @@
-# React + TypeScript + Vite
+# Campus Sports Booking frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The React and TypeScript application provides the facility catalog, availability
+calendar, bookings, waitlist offers, subscriptions, and administration.
+Vite serves and builds it, Tailwind CSS provides styling, React Router
+handles navigation, and TanStack Query manages server state. [Backend repository](https://github.com/Superdev-IP/sports-booking-backend)
 
-Currently, two official plugins are available:
+## Local setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Use Node 24.15 or newer within the 24.x line and install the locked
+   dependencies with `npm ci`.
+2. Initialize and start the API. For local development it listens on
+   `http://127.0.0.1:8000`. [Backend setup](https://github.com/Superdev-IP/sports-booking-backend#database-setup)
+3. Create `.env.development.local` in this repository with the API base URL.
 
-## React Compiler
+   ```dotenv
+   VITE_API_URL=http://127.0.0.1:8000/api/v1
+   ```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+4. Run `npm run dev` and open `http://localhost:5173`. If Vite uses a
+   different origin, add it to the backend's `CORS_ORIGINS` setting.
 
-## Expanding the ESLint configuration
+The API URL includes the `/api/v1` prefix. Vite loads it at startup and
+embeds it in production builds. Restart Vite after changing local settings.
+Keep secrets in the backend environment because `VITE_` values are public
+to browsers. [API configuration](src/api/client.ts)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Structure and components
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+| Path | Responsibility |
+| --- | --- |
+| `src/main.tsx`, `src/App.tsx` | App entry point and providers for routing, authentication, and queries. |
+| `src/pages/` | Route screens that own data queries, mutations, and page state. |
+| `src/components/Layout.tsx` | Navigation, content frame, and unread notification indicator. |
+| `src/components/FacilityTile.tsx`, `AvailabilityCalendar.tsx` | Catalog summary cards and a lazy-loaded FullCalendar week view in campus time. |
+| `src/components/FacilityForm.tsx`, `FacilityRulesFields.tsx` | Facility details, opening hours, and booking priority editing. |
+| `src/components/BookingForm.tsx`, `BookingQuoteReview.tsx`, `BookingActions.tsx` | Interval and equipment selection, quote review, cancellation, and waitlist offer actions. |
+| `src/api/`, `src/auth/` | Fetch client, TypeScript API models, and session context. |
+| `src/index.css`, `src/assets/`, `public/` | Global styles and assets. |
+| `src/features/facilities/` | Mock facility screens and data retained from earlier development. Active routes are registered in `src/App.tsx`. |
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+| Route | Screen |
+| --- | --- |
+| `/`, `/facilitati/:id` | Search the catalog and see facility details and weekly availability. |
+| `/login`, `/register`, `/cont` | Sign in, create an account, and view the current profile. |
+| `/rezervari` | Request a quote, confirm, cancel, or manage a waitlist entry or offer. |
+| `/abonamente`, `/notificari` | Browse plans and manage memberships, or read the in-app inbox. |
+| `/admin/facilitati`, `/admin/servicii` | Administrator screens for facilities, booking oversight, equipment, and subscription plans. |
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Data flow
 
+```mermaid
+flowchart LR
+    UI[Route or form] --> Query[TanStack Query]
+    Query --> Client[Typed fetch client]
+    Client --> API[FastAPI JSON API]
+    API --> Client
+    Client --> Query
+    Query --> UI
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+- **Sign-in.** The auth provider calls `/auth/login`, then `/auth/me` with
+  the returned token. It keeps the token and profile in React state, so a
+  full reload requires a new sign-in. Protected requests send
+  `Authorization: Bearer …`. The API enforces role and ownership checks.
+- **Availability.** The facility route fetches its details. The calendar
+  requests availability for the displayed week and renders campus time
+  (`Europe/Bucharest`). Booking inputs use the device's local time and send ISO
+  timestamps to the API.
+- **Booking.** React Hook Form and Zod validate inputs before requesting a
+  quote. The API supplies the price breakdown and any priority warning. The
+  confirmation includes the reviewed quote. An occupied-interval response can
+  offer a waitlist action. A successful booking or cancellation invalidates
+  the booking and availability queries so the next fetch reflects the change.
+- **Notifications.** The layout and inbox query notifications every 30
+  seconds while signed in. The inbox refreshes after a member marks an entry
+  as read.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Checks and deployment
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm run lint
+npm test
+npm run build
 ```
+
+Vitest and Testing Library run the component tests for booking review,
+cancellation, offer acceptance, and subscription activation and cancellation.
+The build type-checks the app and produces `dist/`. CI runs these commands
+on pushes to `main` and PRs targeting `main`. [Frontend CI](.github/workflows/ci.yml)
+
+For deployment, set `VITE_API_URL` to the target API before building and
+serve `dist/` as static files. Configure the host to serve `index.html` for
+client-side routes such as `/rezervari`. Add the deployed site's origin to
+the API's CORS settings. Use `npm run preview` to smoke-test a local build.
+
+If the catalog fails to load, check the browser's request URL and the API log.
+An unexpected host usually points to Vite's environment settings. A 500
+response with a missing database column means the backend needs its schema
+setup or pending migrations.
