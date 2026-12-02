@@ -124,6 +124,17 @@ the unit tests and build. Traces and screenshots are retained on failures to
 help diagnose browser-only issues. Create feature tests on your own branch,
 run `npm run test:e2e` locally, and submit them as a PR to `main`.
 
+Authentication examples are in `tests/e2e/auth.pw.ts`. They stub the auth API,
+assert the request bodies and Bearer token, and cover successful sign-in,
+rejected sign-in, account creation, an email conflict, and client-side weak
+password rejection. To add another flow, create a separate branch, add a
+`.pw.ts` test, and stub only the API responses needed by that scenario. Useful
+next cases include malformed-email validation, a too-short display name,
+offline/server-error feedback, duplicate-submit prevention, and a session
+being unauthenticated after refresh. For backend role and persistence behavior,
+prefer the backend's PostgreSQL integration tests or a dedicated disposable
+end-to-end environment instead of relying on shared accounts.
+
 For deployment, set `VITE_API_URL` to the target API before building and
 serve `dist/` as static files. Configure the host to serve `index.html` for
 client-side routes such as `/rezervari`. Add the deployed site's origin to
