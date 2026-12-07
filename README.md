@@ -140,6 +140,15 @@ serve `dist/` as static files. Configure the host to serve `index.html` for
 client-side routes such as `/rezervari`. Add the deployed site's origin to
 the API's CORS settings. Use `npm run preview` to smoke-test a local build.
 
+Each build writes `dist/_headers` with the production Content Security
+Policy, `X-Frame-Options`, and `X-Content-Type-Options`. Hosts that support
+the `_headers` format can apply this file to static responses. For other
+hosts, configure the same values as HTTP response headers at the web server
+or reverse proxy. The CSP's `connect-src` includes the origin from
+`VITE_API_URL` and needs to match the API URL used at build time. Inline
+styles are allowed for FullCalendar, while scripts must load from the
+frontend's own origin. Vite preview also sends these headers.
+
 If the catalog fails to load, check the browser's request URL and the API log.
 An unexpected host usually points to Vite's environment settings. A 500
 response with a missing database column means the backend needs its schema

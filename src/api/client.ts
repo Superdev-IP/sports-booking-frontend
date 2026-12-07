@@ -1,7 +1,8 @@
 import type { AvailabilitySlot, Booking, BookingInput, BookingQuote, BookingType, Equipment, Facility, FacilityInput, LoginResult, Membership, Notification, Subscription, User } from './types'
+import { DEFAULT_API_URL } from './config'
 
 // Vite injects VITE_API_URL at build time. Never put secrets in VITE_ variables.
-const API_BASE = (import.meta.env.VITE_API_URL || 'https://api.ip.1ms.ro/api/v1').replace(/\/$/, '')
+const API_BASE = (import.meta.env.VITE_API_URL || DEFAULT_API_URL).replace(/\/$/, '')
 
 export class ApiError extends Error {
   readonly status: number
